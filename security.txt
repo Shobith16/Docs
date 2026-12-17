@@ -1,0 +1,22 @@
+/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail
+https://github.com/vercel-labs/skills/blob/main/skills%2Ffind-skills%2FSKILL.md
+/plugin install superpowers@claude-plugins-official
+claude plugin install mattpocock-skills@claude-plugins-official
+https://github.com/cloudflare/security-audit-skill
+Install Archify for me by reading https://raw.githubusercontent.com/tt-a1i/archify/main/llms.txt
+
+
+# Agents that use .agents/plugins/marketplace.json:
+# add heygen-com/hyperframes as a marketplace, then install hyperframes@hyperframes
+
+# Claude Code
+claude plugin marketplace add heygen-com/hyperframes
+claude plugin install hyperframes@hyperframes
+
+# Codex
+codex plugin marketplace add heygen-com/hyperframes
+codex plugin add hyperframes@hyperframes
+
+
+npx impeccable install
