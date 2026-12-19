@@ -1,0 +1,412 @@
+A **vibe-coded application** is an application built primarily using AI tools such as ChatGPT, Claude, Cursor, Lovable, Bolt, Replit AI, or GitHub Copilot, where much of the code is generated through prompts rather than manually written.
+
+The biggest risk is that **an application can look perfectly functional while having serious security vulnerabilities behind the scenes.**
+
+For example:
+
+- Login works, but authentication can be bypassed.
+- Users can access another user's records by changing an ID in the API request.
+- Database queries work, but are vulnerable to SQL injection.
+- APIs work, but can be flooded with unlimited requests.
+- Admin pages are hidden in the frontend, but accessible directly through APIs.
+- Sensitive information is exposed in JavaScript files or API responses.
+
+You should treat a vibe-coded application like an application developed by an inexperienced developer: nothing should be trusted until it has been tested.
+
+# Complete security testing checklist
+
+I would divide the security assessment into 15 categories.
+
+## 1. Authentication and login security
+
+Test whether an unauthorized person can access the application.
+
+- Test login without a password.
+- Test incorrect username/password combinations.
+- Test brute-force login attempts.
+- Test whether accounts can be enumerated through login errors.
+- Test password reset vulnerabilities.
+- Test OTP verification bypass.
+- Test whether expired passwords or reset links can be reused.
+- Test session expiration after logout.
+- Test whether an old session token works after logout.
+- Test whether JWT tokens can be modified or forged.
+- Test whether refresh tokens can be reused after revocation.
+- Test whether multiple login sessions are handled correctly.
+
+## 2. Authorization and access control
+
+(Critical priority)
+
+This is one of the most important areas in AI-generated applications.
+
+- Access admin pages using a normal user account.
+- Access restricted APIs without authentication.
+- Change a record ID in an API request to access another user's data.
+- Modify another user's profile.
+- Access another organization's or tenant's records.
+- Change role values from User to Admin.
+- Modify hidden frontend fields to gain permissions.
+- Access deleted or inactive user accounts.
+- Test horizontal privilege escalation (User A accessing User B's records).
+- Test vertical privilege escalation (User accessing Admin functions).
+
+**Example:** User A has access to patient ID 101. Try changing the API request to patient ID 102. If the API returns Patient B's information, you have an authorization vulnerability.
+
+Remember: hiding a button in Angular, React or another frontend framework is not security. The backend must enforce authorization.
+
+## 3. SQL injection and database security
+
+- SQL injection in login forms.
+- SQL injection in search fields.
+- SQL injection in URL parameters.
+- SQL injection in API request bodies.
+- SQL injection in sorting and filtering parameters.
+- SQL injection in dynamically generated SQL queries.
+- Test whether database errors expose table names or query structures.
+- Test whether the application database account has excessive privileges.
+- Verify parameterized queries.
+- Verify that database credentials are not exposed in frontend code.
+- Verify database backups are protected.
+
+## 4. API security testing
+
+- Call APIs without authentication tokens.
+- Call APIs using expired tokens.
+- Call APIs using invalid tokens.
+- Modify request headers.
+- Modify request body parameters.
+- Send unexpected data types.
+- Send empty, null and excessively large values.
+- Access APIs using HTTP methods that should not be allowed.
+- Test mass assignment (changing protected fields such as `role`, `userId`, `isAdmin`).
+- Test unrestricted resource consumption.
+- Test whether sensitive information is returned unnecessarily.
+- Test API version endpoints that are no longer supported.
+
+## 5. XSS – Cross-Site Scripting
+
+Test whether someone can inject malicious scripts into the application.
+
+- Stored XSS.
+- Reflected XSS.
+- DOM-based XSS.
+- XSS through user profile fields.
+- XSS through comments and descriptions.
+- XSS through uploaded filenames.
+- XSS through search results.
+- XSS through HTML-rendering components.
+
+Check whether user input is safely encoded and whether unsafe HTML rendering is restricted.
+
+## 6. CSRF – Cross-Site Request Forgery
+
+- Test unauthorized requests initiated from another website.
+- Verify CSRF protection for sensitive operations.
+- Verify cookie SameSite settings.
+- Verify secure cookie configuration.
+- Test whether account details can be modified through forged requests.
+- Test whether logout, password changes and financial actions are protected appropriately.
+
+Note: CSRF testing is particularly important when authentication relies on browser cookies.
+
+## 7. SSRF – Server-Side Request Forgery
+
+- Test URL input fields that cause the server to fetch external resources.
+- Test whether internal network addresses can be accessed through URL inputs.
+- Test whether cloud metadata endpoints are protected.
+- Test whether arbitrary file or remote resource URLs can be fetched.
+- Verify outbound network restrictions.
+
+## 8. File upload and download security
+
+- Upload executable files.
+- Upload files with misleading extensions.
+- Upload files with incorrect MIME types.
+- Upload oversized files.
+- Upload files containing malicious content.
+- Test path traversal in filenames.
+- Test unauthorized file downloads.
+- Test access to another user's uploaded files.
+- Test whether uploaded files can execute on the server.
+- Verify file storage locations are not publicly exposed.
+- Verify file download links expire when appropriate.
+
+## 9. DDoS, brute force and resource exhaustion
+
+(Critical priority)
+
+Your application should not crash when it receives unexpected traffic.
+
+- Send repeated requests to login APIs.
+- Send repeated requests to registration APIs.
+- Send repeated requests to search APIs.
+- Send concurrent requests to database-heavy APIs.
+- Test API rate limiting.
+- Test request timeout handling.
+- Test extremely large request bodies.
+- Test pagination limits.
+- Test expensive search and filtering operations.
+- Test simultaneous file uploads.
+- Test whether repeated requests exhaust database connections.
+- Test memory and CPU consumption under load.
+- Test whether the application recovers after traffic spikes.
+
+Perform these tests in an authorized staging environment with controlled traffic limits. Do not run uncontrolled load tests against production.
+
+## 10. Sensitive data exposure
+
+- Check whether passwords are stored using secure password hashing.
+- Check whether API keys are exposed in frontend JavaScript.
+- Check whether database credentials exist in source code.
+- Check whether secrets exist in Git history.
+- Check whether sensitive data appears in browser local storage.
+- Check whether personal information is exposed in API responses.
+- Check whether sensitive information appears in application logs.
+- Check whether error messages expose internal server information.
+- Verify HTTPS is enforced.
+- Verify sensitive data is encrypted where required.
+
+## 11. CORS and HTTP security configuration
+
+- Test whether CORS allows every origin (`*`) unnecessarily.
+- Test whether untrusted origins can access authenticated APIs.
+- Verify allowed HTTP methods.
+- Verify allowed request headers.
+- Check Content Security Policy (CSP).
+- Check HSTS.
+- Check X-Content-Type-Options.
+- Check clickjacking protection using frame restrictions.
+- Verify HTTP redirects to HTTPS.
+
+## 12. Business logic vulnerabilities
+
+AI-generated applications can have perfectly working interfaces but incorrect security rules.
+
+- Modify prices before submitting an order.
+- Submit the same payment or transaction multiple times.
+- Bypass mandatory approval steps.
+- Modify order ownership.
+- Access records after deletion.
+- Bypass subscription or payment restrictions.
+- Manipulate quantities, discounts and totals.
+- Submit requests in an unexpected sequence.
+- Test race conditions involving simultaneous updates.
+- Verify that frontend validation is repeated on the backend.
+
+## 13. Dependency and package security
+
+AI tools sometimes generate code using outdated or vulnerable packages.
+
+- Scan npm/NuGet/Python dependencies for known vulnerabilities.
+- Identify outdated packages.
+- Identify abandoned dependencies.
+- Check for malicious or suspicious packages.
+- Check for dependency confusion risks.
+- Scan for exposed secrets.
+- Verify dependency versions are locked.
+- Check Docker base images, if applicable.
+
+## 14. Server, infrastructure and deployment security
+
+- Check for exposed development endpoints.
+- Disable debug mode in production.
+- Remove sample/test accounts.
+- Disable unnecessary server ports.
+- Verify database access is restricted.
+- Check environment variable protection.
+- Check server file permissions.
+- Verify backup security.
+- Verify production and development environments are separated.
+- Check CI/CD pipeline permissions.
+- Verify logs and security alerts are configured.
+- Test disaster recovery procedures.
+
+## 15. AI-generated code-specific security checks
+
+This category deserves special attention.
+
+- Review every authentication and authorization implementation.
+- Check for hardcoded credentials generated by AI.
+- Check for mock authentication accidentally left enabled.
+- Check for test endpoints accidentally exposed.
+- Check for fake API responses being used in production.
+- Check for frontend-only validation.
+- Check for insecure default configurations.
+- Check whether AI-generated database queries are parameterized.
+- Check whether AI-generated code trusts client-provided user IDs.
+- Check whether error handling accidentally exposes internal information.
+- Verify that generated code does not silently ignore security exceptions.
+- Review third-party integrations and permissions.
+
+# Recommended security testing tools
+
+You don't need to perform every test manually. Use a combination of automated scanners and manual security testing.
+
+**1. OWASP ZAP**
+
+(Free / Open source)
+
+Web application vulnerability scanning, passive and active security testing.
+
+Official website
+
+---
+
+**2. Burp Suite**
+
+(Free Community edition available)
+
+Manual API testing, request manipulation, authentication and authorization testing.
+
+Official website
+
+---
+
+**3. Semgrep**
+
+(Free tier available)
+
+Static code analysis to identify insecure coding patterns.
+
+Official website
+
+---
+
+**4. Snyk**
+
+Dependency vulnerability scanning and code security analysis.
+
+Official website
+
+---
+
+**5. Gitleaks**
+
+(Free / Open source)
+
+Detects exposed API keys, passwords, tokens and secrets in source code and Git history.
+
+Official repository
+
+---
+
+**6. Trivy**
+
+(Free / Open source)
+
+Scans container images, dependencies, configuration and infrastructure vulnerabilities.
+
+Official website
+
+---
+
+**7. Grafana k6**
+
+(Free / Open source)
+
+Load testing, concurrent users, API performance and stress testing.
+
+Official website
+
+# How I would execute the security audit
+
+Don't run all tests randomly. Follow this sequence.
+
+1. **Phase 1 – Source code audit**
+
+   Run Semgrep, Gitleaks, dependency scanning and configuration checks.
+2. **Phase 2 – Authentication and authorization**
+
+   Manually test login, roles, permissions, JWT, sessions and access to other users' data.
+3. **Phase 3 – API security**
+
+   Use Burp Suite or ZAP to manipulate requests, headers, parameters and authentication.
+4. **Phase 4 – Vulnerability assessment**
+
+   Test SQL injection, XSS, CSRF, SSRF, file uploads and business logic.
+5. **Phase 5 – Performance and resilience**
+
+   Use k6 to test load, stress, spikes, concurrency and recovery.
+6. **Phase 6 – Infrastructure audit**
+
+   Check server configurations, database exposure, secrets, HTTPS, backups and deployment permissions.
+7. **Phase 7 – Retesting**
+
+   Fix vulnerabilities, repeat failed tests and document evidence that each issue is resolved.
+
+# Security release criteria
+
+I recommend using these release gates:
+
+| Severity      | Release decision                 |
+| ------------- | -------------------------------- |
+| Critical      | (Block release)                  |
+| High          | (Block release)                  |
+| Medium        | Fix or formally approve the risk |
+| Low           | Track and schedule remediation   |
+| Informational | Document                         |
+
+A clean automated scan does not prove that an application is secure. Manual authorization, business logic and architectural reviews are essential.
+
+# Which security standard should you follow?
+
+Use these OWASP resources:
+
+1. OWASP Top 10 – Understand the most important application security risks.
+2. OWASP API Security Top 10 – Focus on API vulnerabilities.
+3. OWASP ASVS 5.0 – A comprehensive, testable application security verification standard.
+
+For most applications, ASVS Level 2 is a reasonable verification target. Applications handling highly sensitive medical data may need Level 3 controls depending on their risk.
+
+---
+
+# One important question
+
+Are you planning to test:
+
+**1. What type of application?**
+
+Entire application generated using AI
+
+Application developed manually with AI assistance
+
+Frontend and backend generated separately using AI
+
+---
+
+**2. Technology stack**
+
+Angular + .NET Core + SQL Server
+
+React + Node.js + PostgreSQL
+
+Next.js + Supabase
+
+Other / Unknown
+
+---
+
+**3. When do you want to test?**
+
+During development
+
+Before production release
+
+Already deployed application
+
+---
+
+**4. What kind of data does it handle?**
+
+Medical / patient data
+
+Personal user information
+
+Financial / payment data
+
+Public information only
+
+[Prepare my security testing plan]
+
+I can then prepare a proper security audit checklist with actual test cases, expected results, tools and step-by-step execution instructions, rather than just a list of vulnerability names.
